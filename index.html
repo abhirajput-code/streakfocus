@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreakFocus</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;700;800&display=swap');
+
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --border: #2a2a2a;
+    --text: #f0ede8;
+    --muted: #6b6b6b;
+    --accent: #e8c547;
+    --accent-dim: #3a3010;
+    --work: #e8c547;
+    --break: #47c5a8;
+    --danger: #e84747;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    gap: 2rem;
+  }
+
+  .brand {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .mode-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 4px;
+  }
+
+  .mode-tab {
+    padding: 6px 20px;
+    border-radius: 100px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .mode-tab.active {
+    background: var(--accent);
+    color: #0d0d0d;
+    font-weight: 500;
+  }
+
+  .mode-tab.break-active {
+    background: var(--break);
+    color: #0d0d0d;
+  }
+
+  .timer-wrap {
+    position: relative;
+    width: 260px;
+    height: 260px;
+  }
+
+  .timer-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .timer-track {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 3;
+  }
+
+  .timer-progress {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear, stroke 0.3s;
+  }
+
+  .timer-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .timer-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 52px;
+    font-weight: 500;
+    letter-spacing: -2px;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .timer-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .btn-main {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: none;
+    background: var(--accent);
+    color: #0d0d0d;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+
+  .btn-main:hover { opacity: 0.9; transform: scale(1.04); }
+  .btn-main:active { transform: scale(0.97); }
+
+  .btn-main svg { width: 24px; height: 24px; }
+
+  .btn-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .btn-icon:hover { color: var(--text); border-color: var(--muted); }
+  .btn-icon svg { width: 18px; height: 18px; }
+
+  .stats-row {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .stat-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-value.break-color { color: var(--break); }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .stat-divider {
+    width: 1px;
+    height: 32px;
+    background: var(--border);
+  }
+
+  .goal-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .goal-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .goal-dots {
+    display: flex;
+    gap: 10px;
+  }
+
+  .goal-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s, transform 0.2s;
+  }
+
+  .goal-dot.filled {
+    background: var(--accent);
+    transform: scale(1.2);
+  }
+
+  .goal-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .goal-input-row label {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .goal-input {
+    width: 56px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    padding: 6px 10px;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .goal-input:focus { border-color: var(--accent); }
+
+  .streak-banner {
+    background: var(--accent-dim);
+    border: 1px solid #5a4a10;
+    border-radius: var(--radius);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.4s;
+    pointer-events: none;
+  }
+
+  .streak-banner.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 10px 24px;
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text);
+    opacity: 0;
+    transition: all 0.3s;
+    white-space: nowrap;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 400px) {
+    .timer-wrap { width: 220px; height: 220px; }
+    .timer-display { font-size: 44px; }
+  }
+</style>
+</head>
+<body>
+
+<span class="brand">StreakFocus</span>
+
+<div class="mode-tabs">
+  <button class="mode-tab active" id="tab-work" onclick="switchMode('work')">Focus</button>
+  <button class="mode-tab" id="tab-break" onclick="switchMode('break')">Break</button>
+</div>
+
+<div class="timer-wrap">
+  <svg class="timer-svg" viewBox="0 0 260 260">
+    <circle class="timer-track" cx="130" cy="130" r="118"/>
+    <circle class="timer-progress" id="progress-ring" cx="130" cy="130" r="118"
+      stroke-dasharray="741.4" stroke-dashoffset="0"/>
+  </svg>
+  <div class="timer-center">
+    <div class="timer-display" id="timer-display">25:00</div>
+    <div class="timer-label" id="timer-label">ready to focus</div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn-icon" onclick="skipSession()" title="Skip">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M5 19l7-7-7-7M13 19l7-7-7-7"/>
+    </svg>
+  </button>
+  <button class="btn-main" id="btn-play" onclick="toggleTimer()">
+    <svg id="play-icon" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M8 5v14l11-7z"/>
+    </svg>
+    <svg id="pause-icon" viewBox="0 0 24 24" fill="currentColor" style="display:none">
+      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+    </svg>
+  </button>
+  <button class="btn-icon" onclick="resetTimer()" title="Reset">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M1 4v6h6M23 20v-6h-6"/>
+      <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/>
+    </svg>
+  </button>
+</div>
+
+<div class="stats-row">
+  <div class="stat-item">
+    <div class="stat-value" id="sessions-count">0</div>
+    <div class="stat-label">today</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-value break-color" id="streak-count">0</div>
+    <div class="stat-label">day streak</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-value" id="total-count">0</div>
+    <div class="stat-label">total</div>
+  </div>
+</div>
+
+<div class="goal-section">
+  <div class="goal-input-row">
+    <label for="goal-input">daily goal</label>
+    <input type="number" id="goal-input" class="goal-input" min="1" max="20" value="4" onchange="updateGoal()">
+    <label>sessions</label>
+  </div>
+  <div class="goal-dots" id="goal-dots"></div>
+  <div class="streak-banner" id="streak-banner">
+    ★ goal smashed — day streak extended!
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CIRCUMFERENCE = 2 * Math.PI * 118;
+const MODES = {
+  work:  { duration: 25 * 60, label: 'focusing', color: '#e8c547', ready: 'ready to focus' },
+  break: { duration: 5  * 60, label: 'on break',  color: '#47c5a8', ready: 'ready for break' }
+};
+
+let mode       = 'work';
+let timeLeft   = MODES.work.duration;
+let running    = false;
+let interval   = null;
+let goalMet    = false;
+
+const state = loadState();
+
+function loadState() {
+  const today = new Date().toDateString();
+  try {
+    const s = JSON.parse(localStorage.getItem('streakfocus') || '{}');
+    if (s.date !== today) {
+      s.sessions = 0;
+      s.date = today;
+      s.goalMet = false;
+    }
+    return s;
+  } catch { return { date: today, sessions: 0, streak: 0, total: 0, goalMet: false, lastCompleted: null }; }
+}
+
+function saveState() {
+  localStorage.setItem('streakfocus', JSON.stringify(state));
+}
+
+function getGoal() { return parseInt(document.getElementById('goal-input').value) || 4; }
+
+function updateGoal() { renderGoalDots(); }
+
+function renderGoalDots() {
+  const goal = getGoal();
+  const done = state.sessions || 0;
+  const container = document.getElementById('goal-dots');
+  container.innerHTML = '';
+  for (let i = 0; i < Math.min(goal, 12); i++) {
+    const d = document.createElement('div');
+    d.className = 'goal-dot' + (i < done ? ' filled' : '');
+    container.appendChild(d);
+  }
+}
+
+function updateStats() {
+  document.getElementById('sessions-count').textContent = state.sessions || 0;
+  document.getElementById('streak-count').textContent   = state.streak  || 0;
+  document.getElementById('total-count').textContent    = state.total   || 0;
+  renderGoalDots();
+}
+
+function setProgress(fraction) {
+  const offset = CIRCUMFERENCE * (1 - fraction);
+  document.getElementById('progress-ring').style.strokeDashoffset = offset;
+}
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+}
+
+function render() {
+  const total = MODES[mode].duration;
+  document.getElementById('timer-display').textContent = formatTime(timeLeft);
+  setProgress(timeLeft / total);
+}
+
+function toggleTimer() {
+  if (running) { pauseTimer(); } else { startTimer(); }
+}
+
+function startTimer() {
+  running = true;
+  document.getElementById('play-icon').style.display  = 'none';
+  document.getElementById('pause-icon').style.display = '';
+  document.getElementById('timer-label').textContent  = MODES[mode].label;
+  interval = setInterval(tick, 1000);
+}
+
+function pauseTimer() {
+  running = false;
+  clearInterval(interval);
+  document.getElementById('play-icon').style.display  = '';
+  document.getElementById('pause-icon').style.display = 'none';
+  document.getElementById('timer-label').textContent  = 'paused';
+}
+
+function resetTimer() {
+  pauseTimer();
+  timeLeft = MODES[mode].duration;
+  document.getElementById('timer-label').textContent = MODES[mode].ready;
+  render();
+}
+
+function skipSession() {
+  pauseTimer();
+  const next = mode === 'work' ? 'break' : 'work';
+  switchMode(next);
+}
+
+function tick() {
+  if (timeLeft <= 0) { sessionComplete(); return; }
+  timeLeft--;
+  render();
+}
+
+function sessionComplete() {
+  clearInterval(interval);
+  running = false;
+  document.getElementById('play-icon').style.display  = '';
+  document.getElementById('pause-icon').style.display = 'none';
+
+  if (mode === 'work') {
+    state.sessions = (state.sessions || 0) + 1;
+    state.total    = (state.total    || 0) + 1;
+
+    const today = new Date().toDateString();
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+
+    if (state.lastCompleted === yesterday || !state.lastCompleted) {
+      if (state.sessions === 1 && !state.goalMet) {
+        state.streak = (state.streak || 0) + 1;
+      }
+    } else if (state.lastCompleted !== today) {
+      state.streak = 1;
+    }
+
+    state.lastCompleted = today;
+    saveState();
+    updateStats();
+    showToast('session complete ✓');
+
+    if (state.sessions >= getGoal() && !state.goalMet) {
+      state.goalMet = true;
+      saveState();
+      const banner = document.getElementById('streak-banner');
+      banner.classList.add('visible');
+      setTimeout(() => banner.classList.remove('visible'), 4000);
+    }
+
+    setTimeout(() => switchMode('break'), 800);
+  } else {
+    showToast('break over — back to it');
+    setTimeout(() => switchMode('work'), 800);
+  }
+}
+
+function switchMode(m) {
+  mode = m;
+  timeLeft = MODES[m].duration;
+  running = false;
+  clearInterval(interval);
+
+  document.getElementById('play-icon').style.display  = '';
+  document.getElementById('pause-icon').style.display = 'none';
+  document.getElementById('timer-label').textContent  = MODES[m].ready;
+  document.getElementById('progress-ring').style.stroke = MODES[m].color;
+  document.querySelector('.btn-main').style.background  = MODES[m].color;
+
+  document.getElementById('tab-work').className  = 'mode-tab' + (m === 'work'  ? ' active' : '');
+  document.getElementById('tab-break').className = 'mode-tab' + (m === 'break' ? ' break-active' : '');
+
+  render();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+updateStats();
+render();
+</script>
+</body>
+</html>
